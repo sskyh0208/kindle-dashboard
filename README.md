@@ -6,4 +6,4 @@ Kindle Paperwhite 3 用の壁掛けダッシュボード（1072x1448）。
 - `kindle/toilet.sh` : Kindle の `documents` に置くスクリプト。`HOURS` が更新時刻
 - 止め方: Kindle の電源ボタンを長押しして再起動
 
-天気データ: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
+天気データ: [気象庁](https://www.jma.go.jp/bosai/forecast/)の予報を加工。足りない項目は [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) で補完

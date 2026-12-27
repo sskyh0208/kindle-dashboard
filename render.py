@@ -10,6 +10,8 @@ WD = "月火水木金土日"
 
 def deg(v): return "--" if v is None else f"{round(v)}°"
 
+def pct(v): return "--%" if v is None else f"{v}%"
+
 def icon(kind, s=210):
     k = 4; im = Image.new("L", (s*k, s*k), 255); d = ImageDraw.Draw(im); u = s*k/100
     def sun(cx, cy, r, rays=range(0, 360, 45)):
@@ -44,34 +46,49 @@ def wrap(d, text, font, width):
 
 def render(now, days, trash, trivia, out):
     im = Image.new("L", (W, H), 255); d = ImageDraw.Draw(im)
-    # 日付
-    d.text((M-16, 440), str(now.day), font=F(440, "Black"), fill=0, anchor="ls")
-    d.text((W-M, 240), f"{now.month}月", font=F(130), fill=0, anchor="rs")
-    d.text((W-M, 440), WD[now.weekday()]+"曜日", font=F(130), fill=0, anchor="rs")
-    d.line([(M, 510), (W-M, 510)], fill=0, width=4)
-    # 天気
+    # 日付（1行）
+    f = F(120, "Black")
+    head = f"{now.month}月{now.day}日"
+    d.text((M-6, 160), head, font=f, fill=0, anchor="ls")
+    d.text((W-M, 160), WD[now.weekday()]+"曜日", font=F(84), fill=0, anchor="rs")
+    d.line([(M, 210), (W-M, 210)], fill=0, width=4)
+    # 今日・明日
     cw = (W-2*M)//2
-    for i, w in enumerate(days):
+    for i, w in enumerate(days[:2]):
         x = M + i*cw + (36 if i else 0)
-        d.text((x, 585), f"{w['label']}  {w['text']}", font=F(48), fill=0, anchor="ls")
-        im.paste(icon(w["icon"]), (x-10, 610))
-        d.text((x+220, 715), deg(w["hi"]), font=F(104), fill=0, anchor="ls")
-        d.text((x+220, 805), deg(w["lo"]), font=F(72, "Medium"), fill=70, anchor="ls")
-        d.text((x, 885), "降水確率 " + ("--" if w["pop"] is None else str(w["pop"])) + "%", font=F(46, "Medium"), fill=0, anchor="ls")
-    d.line([(M+cw, 545), (M+cw, 890)], fill=150, width=3)
+        t, size = f"{w['label']}  {w['text']}", 48
+        while d.textlength(t, font=F(size)) > cw-40: size -= 2
+        d.text((x, 280), t, font=F(size), fill=0, anchor="ls")
+        im.paste(icon(w["icon"]), (x-10, 300))
+        d.text((x+220, 405), deg(w["hi"]), font=F(104), fill=0, anchor="ls")
+        d.text((x+220, 495), deg(w["lo"]), font=F(72, "Medium"), fill=70, anchor="ls")
+        d.text((x, 570), "降水確率 " + pct(w["pop"]), font=F(46, "Medium"), fill=0, anchor="ls")
+    d.line([(M+cw, 240), (M+cw, 575)], fill=150, width=3)
+    # あさって以降の5日間
+    d.line([(M, 610), (W-M, 610)], fill=150, width=3)
+    c5 = (W-2*M)/5
+    for i, w in enumerate(days[2:7]):
+        x = int(M + c5*(i+.5)); day = w["date"]
+        d.text((x, 668), f"{day.day} {WD[day.weekday()]}", font=F(46), fill=0, anchor="ms")
+        im.paste(icon(w["icon"], 130), (x-65, 685))
+        hi, lo, fh, fl = deg(w["hi"]), deg(w["lo"]), F(52), F(44, "Medium")
+        wh = d.textlength(hi, font=fh); left = x - (wh + 10 + d.textlength(lo, font=fl))/2
+        d.text((left, 868), hi, font=fh, fill=0, anchor="ls")
+        d.text((left+wh+10, 868), lo, font=fl, fill=70, anchor="ls")
+        d.text((x, 922), pct(w["pop"]), font=F(40, "Medium"), fill=0, anchor="ms")
     # ゴミ（左が今日、右が明日）
-    d.rectangle([0, 940, W, 1090], fill=0)
+    top = 960
+    d.rectangle([0, top, W, top+150], fill=0)
     for i, (label, name) in enumerate(trash):
         x = M + i*cw + (36 if i else 0)
-        d.text((x, 985), label, font=F(34, "Medium"), fill=200, anchor="lm")
+        d.text((x, top+45), label, font=F(34, "Medium"), fill=200, anchor="lm")
         size = 64
         while d.textlength(name, font=F(size)) > cw-40: size -= 2
-        d.text((x, 1042), name, font=F(size), fill=255, anchor="lm")
-    d.line([(M+cw, 965), (M+cw, 1065)], fill=140, width=3)
+        d.text((x, top+102), name, font=F(size), fill=255, anchor="lm")
+    d.line([(M+cw, top+25), (M+cw, top+125)], fill=140, width=3)
     # 豆知識
-    d.text((M, 1175), "きょうの豆知識", font=F(38), fill=70, anchor="ls")
+    d.text((M, 1190), "きょうの豆知識", font=F(38), fill=70, anchor="ls")
     f = F(50, "Medium")
     for i, l in enumerate(wrap(d, trivia, f, W-2*M)[:3]):
-        d.text((M, 1250+i*72), l, font=f, fill=0, anchor="ls")
+        d.text((M, 1262+i*72), l, font=f, fill=0, anchor="ls")
     im.save(out)
-

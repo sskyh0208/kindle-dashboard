@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq fonts-noto-cjk fonts-noto-cjk-extra python3-pil
-      - run: /usr/bin/python3 main.py
+      - run: /usr/bin/python3 test_jma.py && /usr/bin/python3 main.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
